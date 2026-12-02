@@ -58,7 +58,9 @@ server <- function(input, output, session) {
 
   ## paths for storing plots
   available_storage_volumes <- c(
-"C:/Temp/figs/"  )
+    Home = "~",
+    shinyFiles::getVolumes()()
+  )
 
   ##--------------------------------------------------------------------------##
   ## Load data set.
@@ -73,8 +75,8 @@ server <- function(input, output, session) {
     ## grab path from 'input_file' if one is specified
     if (
       !is.null(input[["input_file"]]) &&
-      !is.na(input[["input_file"]]) &&
-      file.exists(input[["input_file"]])[1]
+      !is.null(input[["input_file"]]$datapath) &&
+      file.exists(input[["input_file"]]$datapath)
     ) {
       path_to_load <- input[["input_file"]]$datapath
     ## take path or object from 'Cerebro.options' if it is set and points to an

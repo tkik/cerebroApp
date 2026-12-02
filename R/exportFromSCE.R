@@ -79,10 +79,11 @@ exportFromSCE <- function(
   ##--------------------------------------------------------------------------##
 
   ## check if provided object is of class "SingleCellExperiment"
-  if ( class(object) != "SingleCellExperiment" ) {
+  if ( !inherits(object, "SingleCellExperiment") ) {
     stop(
       paste0(
-        "Provided object is of class `", class(object), "` but must be of class 'SingleCellExperiment'."
+        "Provided object is of class `", paste(class(object), collapse = ", "),
+        "` but must be of class 'SingleCellExperiment'."
       ),
       call. = FALSE
     )
@@ -199,7 +200,7 @@ exportFromSCE <- function(
   )
 
   ## check if provided slot exists in provided assay
-  if ( class(expression_data) == 'try-error' ) {
+  if ( inherits(expression_data, 'try-error') ) {
     stop(
       paste0(
         'Assay `', assay, '` could not be found.'
@@ -212,7 +213,7 @@ exportFromSCE <- function(
   ## "matrix" format, and if the "DelayedArray" package is available
   if (
     use_delayed_array == TRUE &&
-    class(expression_data) %in% c('matrix','dgCMatrix') &&
+    inherits(expression_data, c('matrix','dgCMatrix')) &&
     requireNamespace("DelayedArray", quietly = TRUE)
   ) {
     if ( verbose ) {

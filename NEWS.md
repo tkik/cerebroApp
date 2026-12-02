@@ -1,3 +1,15 @@
+# cerebroApp 1.3.2
+
+## Compatibility & Fixes
+
+- Updated Seurat integration to support Seurat v5/v6 (`SeuratObject >= 5.0.0` `Assay5` layers via `SeuratObject::LayerData()` and `JoinLayers()`) while preserving backwards compatibility with Seurat v3/v4.
+- Updated `performGeneSetEnrichmentAnalysis()` to support `GSVA >= 1.50.0` (`GSVA::gsvaParam()` + `GSVA::gsva(param)`).
+- Fixed R 4.2+ compatibility issues: replaced numeric version comparisons (`< 3`) with character version strings (`< '3.0.0'`), replaced `class(x) == ...` / `class(x) != ...` with `inherits()`, and fixed `tidyselect` 1.2+ `.data$` deprecation warnings in `getMarkerGenes()` and `performGeneSetEnrichmentAnalysis()`.
+- Fixed `addPercentMtRibo()` to store `percent_mt` and `percent_ribo` metadata columns as numeric vectors (matching the Shiny app's expectations).
+- Fixed an infinite retry loop in `getMarkerGenes()` when `biomaRt::getBM()` fails.
+- Updated Shiny v1.3 app: restored `available_storage_volumes` (`Home` + `shinyFiles::getVolumes()()`), fixed `input_file` upload path check in `shiny_server.R`, and replaced deprecated `ggplot2` `aes_string()`/`aes_q()`/`size` with `aes(.data[[...]])` and `linewidth`.
+- Added `testthat` unit tests for Seurat (`Assay5`), GSVA, and `SingleCellExperiment` export.
+
 # cerebroApp 1.3.1
 
 Despite the minor version bump, this update contains substantial performance improvements in the Shiny app, specifically in the projections.

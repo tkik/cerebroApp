@@ -43,12 +43,12 @@
 #' @importFrom colourpicker colourInput
 #' @import dplyr
 #' @importFrom DT datatable formatPercentage formatRound formatSignif
-#' formatStyle styleColorBar styleEqual styleInterval
+#'   formatStyle styleColorBar styleEqual styleInterval
 #' @import ggplot2
 #' @importFrom grDevices col2rgb rgb
 #' @importFrom msigdbr msigdbr
 #' @importFrom plotly add_lines add_trace event_data layout plot_ly plotlyOutput
-#' renderPlotly toWebGL
+#'   renderPlotly toWebGL
 #' @importFrom stringr str_length
 #' @importFrom tidyr pivot_longer pivot_wider
 #' @import scales
@@ -58,7 +58,7 @@
 #' @importFrom shinyFiles getVolumes parseSavePath shinyFileSave shinySaveButton
 #' @importFrom shinyjs inlineCSS
 #' @importFrom shinyWidgets awesomeCheckbox dropdownButton materialSwitch
-#' radioGroupButtons sendSweetAlert
+#'   radioGroupButtons sendSweetAlert
 #' @importFrom viridis scale_fill_viridis
 #'
 #' @export
@@ -169,6 +169,6 @@ launchCerebroV1.3 <- function(
   shiny::shinyApp(
     ui = ui,
     server = server,
-    ...
+    options = list(...)
   )
 }

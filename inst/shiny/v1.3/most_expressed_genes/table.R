@@ -111,10 +111,16 @@ output[["most_expressed_genes_table"]] <- DT::renderDataTable({
     input[["most_expressed_genes_table_filter_switch"]] == FALSE &&
     colnames(results_df)[1] %in% getGroups() == TRUE
   ) {
-    ## don't proceed if selection of subgroup is not available
+    ## don't proceed if selection of subgroup is not available or stale
     req(input[["most_expressed_genes_table_select_group_level"]])
+    req(input[["most_expressed_genes_table_select_group_level"]] %in% as.character(results_df[[1]]))
     ## filter table
     results_df <- results_df[ which(results_df[[1]] == input[["most_expressed_genes_table_select_group_level"]]) , ]
+  }
+
+  if ( "pct" %in% colnames(results_df) ) {
+    results_df <- results_df %>%
+      dplyr::rename("% of total expression" = "pct")
   }
 
   ## if the table is empty, e.g. because the filtering of results for a specific
@@ -128,7 +134,6 @@ output[["most_expressed_genes_table"]] <- DT::renderDataTable({
   ## if there is at least 1 row in the table, create proper table
   } else {
     results_df %>%
-    dplyr::rename("% of total expression" = pct) %>%
     prettifyTable(
       filter = list(position = "top", clear = TRUE),
       dom = "Bfrtlip",

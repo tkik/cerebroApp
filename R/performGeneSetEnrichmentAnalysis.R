@@ -64,64 +64,9 @@ performGeneSetEnrichmentAnalysis <- function(
   ## safety checks before starting to do anything
   ##--------------------------------------------------------------------------##
 
-  ## check if Seurat is installed
-  if ( !requireNamespace("Seurat", quietly = TRUE) ) {
-    stop(
-      "The 'Seurat' package is needed for this function to work. Please install it.",
-      call. = FALSE
-    )
-  }
+  .check_seurat_object(object)
 
-  ## check that Seurat package is at least v3.0
-  if ( utils::packageVersion('Seurat') < 3 ) {
-    stop(
-      paste0(
-        "The installed Seurat package is of version `", utils::packageVersion('Seurat'),
-        "`, but at least v3.0 is required."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if provided object is of class "Seurat"
-  if ( class(object) != "Seurat" ) {
-    stop(
-      paste0(
-        "Provided object is of class `", class(object), "` but must be of class 'Seurat'."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check version of Seurat object and stop if it is lower than 3
-  if ( object@version < 3 ) {
-    stop(
-      paste0(
-        "Provided Seurat object has version `", object@version, "` but must be at least 3.0."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if provided assay exists
-  if ( assay %in% names(object@assays) == FALSE ) {
-    stop(
-      paste0(
-        'Specified assay slot `', assay, '` could not be found in provided Seurat object.'
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if `data` matrix exist in provided assay
-  if ( is.null(object@assays[[assay]]@data) ) {
-    stop(
-      paste0(
-        '`data` matrix could not be found in `', assay, '` assay slot of the provided Seurat object.'
-      ),
-      call. = FALSE
-    )
-  }
+  data_matrix <- .get_seurat_assay_matrix(object, assay = assay, layer = "data")
 
   ## check if specified GMT files exists
   if ( !file.exists(GMT_file) ) {
@@ -197,7 +142,7 @@ performGeneSetEnrichmentAnalysis <- function(
   )
 
   ## check which genes are not expressed in any cell
-  expressed_genes <- Matrix::rowSums(object@assays[[assay]]@data)
+  expressed_genes <- Matrix::rowSums(data_matrix)
   expressed_genes <- which(expressed_genes != 0)
 
   ## extract transcript counts for expressed genes from Seurat object
@@ -207,7 +152,7 @@ performGeneSetEnrichmentAnalysis <- function(
       'from `data` slot of `', assay, '` assay...'
     )
   )
-  matrix_full <- object@assays[[assay]]@data[expressed_genes,]
+  matrix_full <- data_matrix[expressed_genes,]
 
   ##---------------------------------------------------------------------------#
   ## perform gene set enrichment analysis for each group
@@ -310,11 +255,20 @@ performGeneSetEnrichmentAnalysis <- function(
       })
 
       ## get enrichment score for each gene set in every cell group
-      enrichment_scores <- GSVA::gsva(
+      if ( utils::packageVersion('GSVA') >= '1.50.0' ) {
+        gsva_param <- GSVA::gsvaParam(
+          exprData = as.matrix(matrix_mean_by_group),
+          geneSets = gene_sets$genesets,
+          ...
+        )
+        enrichment_scores <- GSVA::gsva(gsva_param, verbose = FALSE)
+      } else {
+        enrichment_scores <- GSVA::gsva(
           expr = matrix_mean_by_group,
           gset.idx.list = gene_sets$genesets,
           ...
         )
+      }
 
       ## log message
       # message(
@@ -398,7 +352,7 @@ performGeneSetEnrichmentAnalysis <- function(
       results <- dplyr::left_join(results, gene_sets_tibble, by = 'name') %>%
         dplyr::select(c('group','name','description','length','genes',
           'enrichment_score','p_value','q_value')) %>%
-        dplyr::rename(!!current_group := .data$group)
+        dplyr::rename(!!current_group := "group")
 
       ## factorize group column
       group_levels_with_results <- group_levels[group_levels %in% results[[ current_group ]]]

@@ -20,10 +20,10 @@ pltExpProj2DSglPanExp <- function(
   ## prepare plot
   plot <- ggplot(
       df,
-      aes_q(
-        x = as.name(colnames(df)[1]),
-        y = as.name(colnames(df)[2]),
-        fill = as.name("level")
+      aes(
+        x = .data[[colnames(df)[1]]],
+        y = .data[[colnames(df)[2]]],
+        fill = .data[["level"]]
       )
     ) +
     geom_point(

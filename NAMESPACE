@@ -21,59 +21,81 @@ import(scales)
 import(shiny)
 import(shinyWidgets)
 import(shinydashboard)
-importFrom(DT,datatable)
-importFrom(DT,formatPercentage)
-importFrom(DT,formatRound)
-importFrom(DT,formatSignif)
-importFrom(DT,formatStyle)
-importFrom(DT,styleColorBar)
-importFrom(DT,styleEqual)
-importFrom(DT,styleInterval)
+importFrom(DT,
+  datatable,
+  formatPercentage,
+  formatRound,
+  formatSignif,
+  formatStyle,
+  styleColorBar,
+  styleEqual,
+  styleInterval
+)
 importFrom(GSVA,gsva)
-importFrom(Matrix,colMeans)
-importFrom(Matrix,colSums)
-importFrom(Matrix,rowSums)
-importFrom(Matrix,t)
+importFrom(Matrix,
+  colMeans,
+  colSums,
+  rowSums,
+  t
+)
 importFrom(R6,R6Class)
 importFrom(ape,plot.phylo)
-importFrom(biomaRt,getBM)
-importFrom(biomaRt,useMart)
+importFrom(biomaRt,
+  getBM,
+  useMart
+)
 importFrom(colourpicker,colourInput)
 importFrom(future.apply,future_sapply)
-importFrom(grDevices,col2rgb)
-importFrom(grDevices,rgb)
-importFrom(httr,GET)
-importFrom(httr,POST)
+importFrom(grDevices,
+  col2rgb,
+  rgb
+)
+importFrom(httr,
+  GET,
+  POST
+)
 importFrom(msigdbr,msigdbr)
 importFrom(pbapply,pblapply)
-importFrom(plotly,add_lines)
-importFrom(plotly,add_trace)
-importFrom(plotly,event_data)
-importFrom(plotly,layout)
-importFrom(plotly,plot_ly)
-importFrom(plotly,plotlyOutput)
-importFrom(plotly,renderPlotly)
-importFrom(plotly,toWebGL)
+importFrom(plotly,
+  add_lines,
+  add_trace,
+  event_data,
+  layout,
+  plot_ly,
+  plotlyOutput,
+  renderPlotly,
+  toWebGL
+)
 importFrom(qvalue,qvalue)
-importFrom(readr,cols)
-importFrom(readr,read_tsv)
+importFrom(readr,
+  cols,
+  read_tsv
+)
 importFrom(rlang,.data)
-importFrom(shinyFiles,getVolumes)
-importFrom(shinyFiles,parseSavePath)
-importFrom(shinyFiles,shinyFileSave)
-importFrom(shinyFiles,shinySaveButton)
-importFrom(shinyWidgets,awesomeCheckbox)
-importFrom(shinyWidgets,dropdownButton)
-importFrom(shinyWidgets,materialSwitch)
-importFrom(shinyWidgets,radioGroupButtons)
-importFrom(shinyWidgets,sendSweetAlert)
+importFrom(shinyFiles,
+  getVolumes,
+  parseSavePath,
+  shinyFileSave,
+  shinySaveButton
+)
+importFrom(shinyWidgets,
+  awesomeCheckbox,
+  dropdownButton,
+  materialSwitch,
+  radioGroupButtons,
+  sendSweetAlert
+)
 importFrom(shinycssloaders,withSpinner)
 importFrom(shinyjs,inlineCSS)
 importFrom(stringr,str_length)
 importFrom(tibble,tibble)
-importFrom(tidyr,pivot_longer)
-importFrom(tidyr,pivot_wider)
-importFrom(tidyr,spread)
-importFrom(tidyselect,all_of)
-importFrom(tidyselect,any_of)
+importFrom(tidyr,
+  pivot_longer,
+  pivot_wider,
+  spread
+)
+importFrom(tidyselect,
+  all_of,
+  any_of
+)
 importFrom(viridis,scale_fill_viridis)

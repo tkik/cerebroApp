@@ -38,80 +38,26 @@ calculatePercentGenes <- function(
   ## safety checks before starting to do anything
   ##--------------------------------------------------------------------------##
 
-  ## check if Seurat is installed
-  if ( !requireNamespace("Seurat", quietly = TRUE) ) {
-    stop(
-      "The 'Seurat' package is needed for this function to work. Please install it.",
-      call. = FALSE
-    )
-  }
+  .check_seurat_object(object)
 
-  ## check that Seurat package is at least v3.0
-  if ( utils::packageVersion('Seurat') < 3 ) {
-    stop(
-      paste0(
-        "The installed Seurat package is of version `", utils::packageVersion('Seurat'),
-        "`, but at least v3.0 is required."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if provided object is of class "Seurat"
-  if ( class(object) != "Seurat" ) {
-    stop(
-      paste0(
-        "Provided object is of class `", class(object), "` but must be of class 'Seurat'."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check version of Seurat object and stop if it is lower than 3
-  if ( object@version < 3 ) {
-    stop(
-      paste0(
-        "Provided Seurat object has version `", object@version, "` but must be at least 3.0."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if provided assay exists
-  if ( assay %in% names(object@assays) == FALSE ) {
-    stop(
-      paste0(
-        'Specified assay slot `', assay, '` could not be found in provided Seurat object.'
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if `counts` matrix exist in provided assay
-  if ( is.null(object@assays[[assay]]@counts) ) {
-    stop(
-      paste0(
-        '`counts` matrix could not be found in `', assay, '` assay slot of the provided Seurat object.'
-      ),
-      call. = FALSE
-    )
-  }
+  counts_matrix <- .get_seurat_assay_matrix(object, assay = assay, layer = "counts")
 
   ##--------------------------------------------------------------------------##
   ## get for every supplied gene list, get the genes that are present in the
   ## data set and calculate the percentage of transcripts that they account for
   ##--------------------------------------------------------------------------##
 
+  total_counts <- Matrix::colSums(counts_matrix)
   result <- pbapply::pblapply(
     genes,
     function(x) {
-      genes_here <- intersect(x, rownames(object@assays[[assay]]@counts))
-      if ( length(genes_here) == 1 ) {
-        object@assays[[assay]]@counts[genes_here,] /
-        Matrix::colSums(object@assays[[assay]]@counts)
+      genes_here <- intersect(x, rownames(counts_matrix))
+      if ( length(genes_here) == 0 ) {
+        rep(0, ncol(counts_matrix))
+      } else if ( length(genes_here) == 1 ) {
+        as.numeric(counts_matrix[genes_here,]) / total_counts
       } else {
-        Matrix::colSums(object@assays[[assay]]@counts[genes_here,]) /
-        Matrix::colSums(object@assays[[assay]]@counts)
+        Matrix::colSums(counts_matrix[genes_here,]) / total_counts
       }
     }
   )

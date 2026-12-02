@@ -4,6 +4,6 @@ cerebroApp_*.tar.gz
 .Rhistory
 vignettes/*.crb
 docs
-tests
+pbmc3k_test/
 .Rproj.user
 *.Rproj

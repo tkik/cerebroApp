@@ -79,44 +79,7 @@ exportFromSeurat <- function(
   ## safety checks before starting to do anything
   ##--------------------------------------------------------------------------##
 
-  ## check if Seurat is installed
-  if ( !requireNamespace("Seurat", quietly = TRUE) ) {
-    stop(
-      "The 'Seurat' package is needed for this function to work. Please install it.",
-      call. = FALSE
-    )
-  }
-
-  ## check that Seurat package is at least v3.0
-  if ( utils::packageVersion('Seurat') < 3 ) {
-    stop(
-      paste0(
-        "The installed Seurat package is of version `", utils::packageVersion('Seurat'),
-        "`, but at least v3.0 is required."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if provided object is of class "Seurat"
-  if ( class(object) != "Seurat" ) {
-    stop(
-      paste0(
-        "Provided object is of class `", class(object), "` but must be of class 'Seurat'."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check version of Seurat object and stop if it is lower than 3
-  if ( object@version < 3 ) {
-    stop(
-      paste0(
-        "Provided Seurat object has version `", object@version, "` but must be at least 3.0."
-      ),
-      call. = FALSE
-    )
-  }
+  .check_seurat_object(object)
 
   ## `groups`
   if ( any(groups %in% names(object@meta.data) == FALSE ) ) {
@@ -213,26 +176,13 @@ exportFromSeurat <- function(
   ##--------------------------------------------------------------------------##
 
   ## get expression data
-  expression_data <- try(
-    Seurat::GetAssayData(object, assay = assay, slot = slot),
-    silent = TRUE
-  )
-
-  ## check if provided slot exists in provided assay
-  if ( class(expression_data) == 'try-error' ) {
-    stop(
-      paste0(
-        'Slot `', slot, '` could not be found in `', assay, '` assay slot.'
-      ),
-      call. = FALSE
-    )
-  }
+  expression_data <- .get_seurat_assay_matrix(object, assay = assay, layer = slot)
 
   ## convert expression data to "RleArray" if requested, if it is "dgCMatrix" or
   ## "matrix" format, and if the "DelayedArray" package is available
   if (
     use_delayed_array == TRUE &&
-    class(expression_data) %in% c('matrix','dgCMatrix') &&
+    inherits(expression_data, c('matrix','dgCMatrix')) &&
     requireNamespace("DelayedArray", quietly = TRUE)
   ) {
     if ( verbose ) {

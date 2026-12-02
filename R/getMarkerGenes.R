@@ -72,64 +72,10 @@ getMarkerGenes <- function(
   ## safety checks before starting to do anything
   ##--------------------------------------------------------------------------##
 
-  ## check if Seurat is installed
-  if ( !requireNamespace("Seurat", quietly = TRUE) ) {
-    stop(
-      "The 'Seurat' package is needed for this function to work. Please install it.",
-      call. = FALSE
-    )
-  }
+  .check_seurat_object(object)
 
-  ## check that Seurat package is at least v3.0
-  if ( utils::packageVersion('Seurat') < 3 ) {
-    stop(
-      paste0(
-        "The installed Seurat package is of version `", utils::packageVersion('Seurat'),
-        "`, but at least v3.0 is required."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if provided object is of class "Seurat"
-  if ( class(object) != "Seurat" ) {
-    stop(
-      paste0(
-        "Provided object is of class `", class(object), "` but must be of class 'Seurat'."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check version of Seurat object and stop if it is lower than 3
-  if ( object@version < 3 ) {
-    stop(
-      paste0(
-        "Provided Seurat object has version `", object@version, "` but must be at least 3.0."
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if provided assay exists
-  if ( assay %in% names(object@assays) == FALSE ) {
-    stop(
-      paste0(
-        'Specified assay slot `', assay, '` could not be found in provided Seurat object.'
-      ),
-      call. = FALSE
-    )
-  }
-
-  ## check if `counts` matrix exist in provided assay
-  if ( is.null(object@assays[[assay]]@counts) ) {
-    stop(
-      paste0(
-        '`counts` matrix could not be found in `', assay, '` assay slot of the provided Seurat object.'
-      ),
-      call. = FALSE
-    )
-  }
+  ## verify assay and counts layer/slot exist
+  .get_seurat_assay_matrix(object, assay = assay, layer = "counts")
 
   ## check if provided groups are present in meta data
   if ( any(which(groups %in% colnames(object@meta.data) == FALSE)) ) {
@@ -187,13 +133,15 @@ getMarkerGenes <- function(
       !exists('genes_on_cell_surface') &&
       attempt <= 3
     ) {
+      attempt <- attempt + 1
       try(
         genes_on_cell_surface <- biomaRt::getBM(
           attributes = temp_attributes,
           filters = 'go',
           values = 'GO:0009986',
           mart = biomaRt::useMart('ensembl', dataset = temp_dataset)
-        )[,1]
+        )[,1],
+        silent = TRUE
       )
     }
 
@@ -332,7 +280,7 @@ getMarkerGenes <- function(
       ## - move "gene" column further to the front, if it exists
       if ( "cluster" %in% colnames(results) ) {
         results <- results %>%
-          dplyr::rename(!!current_group := .data$cluster) %>%
+          dplyr::rename(!!current_group := "cluster") %>%
           dplyr::select(tidyselect::all_of(current_group), tidyselect::any_of("gene"), dplyr::everything())
       }
 

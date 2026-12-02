@@ -334,13 +334,13 @@ prettifyTable <- function(
       nrow(table_original) > 1
     ) {
       for ( i in columns_integer ) {
-        range <- range(table_original[[i]])
-        if ( range[1] != range[2] ) {
+        range <- range(table_original[[i]], na.rm = TRUE)
+        if ( all(is.finite(range)) && range[1] < range[2] ) {
           table <- table %>%
             DT::formatStyle(
               columns = i,
               backgroundColor = DT::styleInterval(
-                seq(range[1], range[2], (range[2]-range[1])/100),
+                seq(range[1], range[2], length.out = 101),
                 colorRampPalette(colors = c('white', '#e67e22'))(102)
               )
             )
@@ -370,13 +370,13 @@ prettifyTable <- function(
       nrow(table_original) > 1
     ) {
       for ( i in columns_logFC ) {
-        range <- range(table_original[[i]])
-        if ( range[1] != range[2] ) {
+        range <- range(table_original[[i]], na.rm = TRUE)
+        if ( all(is.finite(range)) && range[1] < range[2] ) {
           table <- table %>%
             DT::formatStyle(
               columns = i,
               backgroundColor = DT::styleInterval(
-                seq(range[1], range[2], (range[2]-range[1])/100),
+                seq(range[1], range[2], length.out = 101),
                 colorRampPalette(colors = c('white', '#e67e22'))(102)
               )
             )
@@ -406,13 +406,13 @@ prettifyTable <- function(
       nrow(table_original) > 1
     ) {
       for ( i in columns_only_numeric ) {
-        range <- range(table_original[[i]])
-        if ( range[1] != range[2] ) {
+        range <- range(table_original[[i]], na.rm = TRUE)
+        if ( all(is.finite(range)) && range[1] < range[2] ) {
           table <- table %>%
             DT::formatStyle(
               columns = i,
               backgroundColor = DT::styleInterval(
-                seq(range[1], range[2], (range[2]-range[1])/100),
+                seq(range[1], range[2], length.out = 101),
                 colorRampPalette(colors = c('white', '#e67e22'))(102)
               )
             )
